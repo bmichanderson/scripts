@@ -157,9 +157,11 @@ if (outgroup_present) {
 			if (length(these_outgroups) > 1) {
 				if (is.monophyletic(tree, as.character(these_outgroups))) {
 					rootnode <- getMRCA(tree, as.character(these_outgroups))
+					if (!(rootnode %in% tree$edge[, 2])) {		# if already rooted in the outgroup, root on ingroup
+						rootnode <- getMRCA(tree, as.character(tree$tip.label[!(tree$tip.label %in% these_outgroups)]))
+					}
 					if (plot_clado) {
-						rooted_tree <- root(tree, node = rootnode,
-							resolve.root = TRUE, edgelabel = TRUE)
+						rooted_tree <- root(tree, node = rootnode, resolve.root = TRUE, edgelabel = TRUE)
 					} else {
 						position <- 0.5 * tree$edge.length[which(tree$edge[, 2] == rootnode)]
 						rooted_tree <- reroot(tree, rootnode, position, edgelabel = TRUE)
@@ -171,8 +173,7 @@ if (outgroup_present) {
 				}
 			} else {		# a single tip is the outgroup
 				if (plot_clado) {
-					rooted_tree <- root(tree, as.character(these_outgroups), resolve.root = TRUE,
-						edgelabel = TRUE)
+					rooted_tree <- root(tree, as.character(these_outgroups), resolve.root = TRUE, edgelabel = TRUE)
 				} else {
 					tip_number <- which(tree$tip.label == these_outgroups)
 					position <- 0.1 * tree$edge.length[which(tree$edge[, 2] == tip_number)]
